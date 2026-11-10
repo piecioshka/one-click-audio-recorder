@@ -11,8 +11,8 @@ const assetsDir = path.join(rootDir, "assets");
 const framesDir = path.join(rootDir, "tmp", "marketing-frames");
 
 const FPS = 12;
-const DEMO_SECONDS = 12;
-const POSTER_SECONDS = 9.6;
+const DEMO_SECONDS = 13.5;
+const POSTER_SECONDS = 9.0;
 const GIF_WIDTH = 800;
 
 async function openScene(file, width, height) {

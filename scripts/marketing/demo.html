@@ -103,7 +103,7 @@
       }
 
       .submenu {
-        width: 400px;
+        width: 470px;
       }
 
       .is-open {
@@ -267,7 +267,7 @@
     <div class="menu" id="menu">
       <div class="menu-item">🔴 Start recording</div>
       <div class="menu-separator"></div>
-      <div class="menu-item">Microphone <span class="menu-arrow">›</span></div>
+      <div class="menu-item" id="microphone-item">Microphone <span class="menu-arrow">›</span></div>
       <div class="menu-separator"></div>
       <div class="menu-item" id="format-item">Output format <span class="menu-arrow">›</span></div>
       <div class="menu-separator"></div>
@@ -277,6 +277,18 @@
       <div class="menu-separator"></div>
       <div class="menu-item">About OneClick Audio Recorder</div>
       <div class="menu-item">Quit</div>
+    </div>
+
+    <!-- Sample devices only: never the names of real microphones. -->
+    <div class="submenu" id="microphone-submenu">
+      <div class="menu-item is-disabled">Current: System default microphone</div>
+      <div class="menu-separator"></div>
+      <div class="menu-item is-checked">System default microphone</div>
+      <div class="menu-separator"></div>
+      <div class="menu-item">MacBook Pro Microphone</div>
+      <div class="menu-item">External USB Microphone</div>
+      <div class="menu-separator"></div>
+      <div class="menu-item">Refresh list</div>
     </div>
 
     <div class="submenu" id="submenu">
@@ -350,10 +362,15 @@
 
         // Not enough room on the right, so the submenu opens to the left, as
         // macOS does near the screen edge.
-        const format = byId("format-item").getBoundingClientRect();
-        const submenu = byId("submenu");
-        submenu.style.left = `${menuLeft - 400 + 6}px`;
-        submenu.style.top = `${format.top - 10}px`;
+        for (const [itemId, submenuId] of [
+          ["microphone-item", "microphone-submenu"],
+          ["format-item", "submenu"],
+        ]) {
+          const item = byId(itemId).getBoundingClientRect();
+          const submenu = byId(submenuId);
+          submenu.style.left = `${menuLeft - submenu.offsetWidth + 6}px`;
+          submenu.style.top = `${item.top - 10}px`;
+        }
       }
 
       // Cursor path: [time, point] keyframes, eased between neighbors.
@@ -378,6 +395,7 @@
         layoutMenus();
 
         const tray = centerOf(byId("tray-item"));
+        const microphone = centerOf(byId("microphone-item"));
         const format = centerOf(byId("format-item"));
         const wav = centerOf(byId("wav-item"));
         const rest = { x: 760, y: 470 };
@@ -393,9 +411,11 @@
           [4.6, tray],
           [6.9, tray],
           [7.6, tray],
-          [8.3, format],
-          [8.9, { x: format.x - 180, y: format.y }],
-          [9.5, wav],
+          [8.2, microphone],
+          [9.4, microphone],
+          [9.9, format],
+          [10.5, { x: format.x - 180, y: format.y }],
+          [11.1, wav],
         ];
         const cursor = cursorAt(t, keyframes);
         const cursorElement = byId("cursor");
@@ -408,25 +428,26 @@
         const recording = between(t, 2.0, 4.8);
         document.body.classList.toggle("is-recording", recording);
 
-        const menuOpen = between(t, 7.05, 10.4);
-        const submenuOpen = between(t, 8.4, 10.4);
+        const menuOpen = between(t, 7.05, 12.0);
         byId("menu").classList.toggle("is-open", menuOpen);
-        byId("submenu").classList.toggle("is-open", submenuOpen);
+        byId("microphone-submenu").classList.toggle("is-open", between(t, 8.2, 9.7));
+        byId("submenu").classList.toggle("is-open", between(t, 10.0, 12.0));
         byId("tray-item").classList.toggle("is-active", pressed || menuOpen);
-        byId("format-item").classList.toggle("is-hovered", between(t, 8.2, 10.4) && t < 9.3);
-        byId("wav-item").classList.toggle("is-hovered", between(t, 9.3, 10.4));
+        byId("microphone-item").classList.toggle("is-hovered", between(t, 8.1, 9.7));
+        byId("format-item").classList.toggle("is-hovered", between(t, 9.8, 10.9));
+        byId("wav-item").classList.toggle("is-hovered", between(t, 10.9, 12.0));
 
         byId("caption-idle").classList.toggle("is-visible", between(t, 0.2, 1.9));
         byId("caption-recording").classList.toggle("is-visible", between(t, 2.1, 4.8));
         byId("caption-saved").classList.toggle("is-visible", between(t, 4.9, 6.9));
-        byId("caption-menu").classList.toggle("is-visible", between(t, 7.2, 10.4));
+        byId("caption-menu").classList.toggle("is-visible", between(t, 7.2, 12.0));
 
         [...bars.children].forEach((bar, i) => {
           const level = 0.35 + 0.65 * Math.abs(Math.sin(t * 7 + i * 1.3) * Math.cos(t * 3 + i));
           bar.style.height = `${Math.round(8 + level * 36)}px`;
         });
 
-        const end = clamp((t - 10.6) / 0.6, 0, 1);
+        const end = clamp((t - 12.2) / 0.6, 0, 1);
         document.body.style.setProperty("--end", end);
       }
 
