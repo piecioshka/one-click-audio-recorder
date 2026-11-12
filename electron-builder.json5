@@ -3,6 +3,8 @@
   productName: "OneClick Audio Recorder",
   copyright: "Copyright © 2026 Piotr Kowalski <piecioshka@gmail.com>",
   asar: true,
+  // The OS cannot execute a binary from inside app.asar.
+  asarUnpack: ["node_modules/ffmpeg-static/**"],
   // Releases are created by the CI release job from the uploaded artifacts,
   // never by electron-builder itself (it would publish from a tag build).
   publish: null,
@@ -50,6 +52,8 @@
   mac: {
     target: ["dmg", "zip"],
     icon: "./icons/app-icon.icns",
+    // Ad hoc signature at least: an unsigned app gets no notifications.
+    identity: "-",
     hardenedRuntime: true,
     entitlements: "build/entitlements.mac.plist",
     entitlementsInherit: "build/entitlements.mac.plist",

@@ -25,6 +25,7 @@
     "build:win": "electron-builder --win",
     "prebuild:all": "npm run prebuild",
     "build:all": "electron-builder --mac --linux --win",
+    "install:app": "./scripts/install-app.sh",
     "start": "electron .",
     "dev": "nodemon",
     "test": "node --test \"src/**/*.test.js\"",
