@@ -42,6 +42,20 @@ test("shows the version in the 40 px top bar", async () => {
   expect(box?.y).toBe(0);
 });
 
+test("the version sits right after the app name, on the left of the top bar", async () => {
+  const { page } = launched;
+
+  const bar = await page.locator(".topbar").boundingBox();
+  const name = await page.locator(".topbar h1").boundingBox();
+  const number = await page.locator(".topbar .topbar-version").boundingBox();
+  const gap = number.x - (name.x + name.width);
+
+  expect(gap).toBeGreaterThanOrEqual(4);
+  expect(gap).toBeLessThanOrEqual(12);
+  expect(number.x + number.width).toBeLessThan(bar.x + bar.width / 2 + 80);
+  expect(name.x).toBeLessThan(bar.x + bar.width / 4);
+});
+
 test("lists Data, Uninstall and About, in this order, at the bottom of the settings", async () => {
   const { page } = launched;
 

@@ -40,12 +40,12 @@ body {
   outline: none;
 }
 
-/* Top bar: the same 40 px on every page, with the version always visible. */
+/* Top bar: the same 40 px on every page, with the version right after the name. */
 .topbar {
   display: flex;
   flex: none;
   align-items: center;
-  gap: 16px;
+  gap: 8px;
   height: 40px;
   padding: 0 12px;
   background: var(--surface);
@@ -84,7 +84,7 @@ body {
 }
 
 .topbar-version {
-  margin-left: auto;
+  flex: none;
   color: var(--muted);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
