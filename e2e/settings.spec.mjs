@@ -57,6 +57,29 @@ test("the version sits right after the app name, on the left of the top bar", as
   expect(name.x).toBeLessThan(bar.x + bar.width / 4);
 });
 
+// The settings window is the only window with the top bar.
+test("centers everything in the top bar vertically", async () => {
+  const { page } = launched;
+
+  const offsets = await page.evaluate(() => {
+    const bar = document.querySelector(".topbar").getBoundingClientRect();
+    const middle = bar.top + bar.height / 2;
+
+    return [...document.querySelectorAll(".topbar *")]
+      .map((element) => ({ element, box: element.getBoundingClientRect() }))
+      .filter(({ box }) => box.width > 0 && box.height > 0)
+      .map(({ element, box }) => ({
+        name: element.id || element.className || element.tagName,
+        offset: Math.abs(box.top + box.height / 2 - middle),
+      }));
+  });
+
+  expect(offsets.map(({ name }) => name)).toEqual(["logo", "logo-dot", "app-version"]);
+  for (const { name, offset } of offsets) {
+    expect(offset, `${name} is off the middle of the top bar`).toBeLessThanOrEqual(1);
+  }
+});
+
 test("lists Data, Uninstall and About, in this order, at the bottom of the settings", async () => {
   const { page } = launched;
 
