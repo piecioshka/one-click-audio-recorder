@@ -15,6 +15,9 @@
     "!scripts/**",
     "!eslint.config.mjs",
     "!.husky/**",
+    "!e2e/**",
+    "!playwright.config.mjs",
+    "!test-results/**",
   ],
   // Locks down the packaged binary. With runAsNode on, any local process
   // could start it with ELECTRON_RUN_AS_NODE=1 and run its own code with the

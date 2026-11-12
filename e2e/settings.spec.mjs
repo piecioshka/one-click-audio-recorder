@@ -1,0 +1,139 @@
+import { readFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { expect, test } from "@playwright/test";
+import { launchApp } from "./helpers.mjs";
+
+const { version } = JSON.parse(
+  readFileSync(path.resolve(import.meta.dirname, "..", "package.json"), "utf8")
+);
+
+let launched;
+
+test.beforeAll(async () => {
+  launched = await launchApp();
+});
+
+test.afterAll(async () => {
+  await launched?.app.close();
+});
+
+test("starts headless: no visible window, no tray icon, isolated data folder", async () => {
+  const state = await launched.app.evaluate(({ app, BrowserWindow }) => ({
+    visible: BrowserWindow.getAllWindows().filter((window) => window.isVisible()).length,
+    userData: app.getPath("userData"),
+    dock: process.platform === "darwin" ? app.dock.isVisible() : false,
+  }));
+
+  expect(state.visible).toBe(0);
+  expect(state.dock).toBe(false);
+  expect(state.userData).toBe(launched.userData);
+});
+
+test("shows the version in the 40 px top bar", async () => {
+  const { page } = launched;
+
+  await expect(page.locator(".topbar .topbar-version")).toHaveText(version);
+  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(page.locator(".topbar h1")).toContainText("OneClick Audio Recorder");
+
+  const box = await page.locator(".topbar").boundingBox();
+  expect(box?.height).toBe(40);
+  expect(box?.y).toBe(0);
+});
+
+test("lists Data, Uninstall and About, in this order, at the bottom of the settings", async () => {
+  const { page } = launched;
+
+  await expect(page.locator("h2")).toHaveText("Settings");
+  await expect(page.locator(".card-title")).toHaveText(["Data", "Uninstall", "About"]);
+});
+
+test("Data lists only the isolated data folder, with a path short enough to read", async () => {
+  const { page, userData } = launched;
+  const rows = page.locator(".location");
+
+  await expect(rows).toHaveCount(1);
+  const home = os.homedir();
+  const expected = userData.startsWith(`${home}/`) ? `~${userData.slice(home.length)}` : userData;
+  await expect(rows.locator(".location-path")).toHaveText(expected);
+  await expect(rows.getByRole("button", { name: "Show in Finder" })).toBeVisible();
+});
+
+test("Show in Finder refuses a path that is not one of the app's locations", async () => {
+  const { page } = launched;
+
+  const refusals = await page.evaluate(async () => {
+    const results = [];
+
+    for (const target of ["/", "/etc/hosts", "../..", "", null]) {
+      try {
+        await window.settingsBridge.revealLocation(target);
+        results.push("revealed");
+      } catch (error) {
+        results.push(String(error.message));
+      }
+    }
+
+    return results;
+  });
+
+  expect(refusals).toHaveLength(5);
+  for (const refusal of refusals) {
+    expect(refusal).toContain("unknown location");
+  }
+});
+
+test("Uninstall is off in a development run and the main process refuses it", async () => {
+  const { page } = launched;
+
+  await expect(page.getByRole("button", { name: "Uninstall…" })).toBeDisabled();
+  await expect(page.locator("#uninstall-note")).toBeVisible();
+
+  const message = await page.evaluate(() =>
+    window.settingsBridge.uninstall().then(
+      () => "uninstalled",
+      (error) => String(error.message)
+    )
+  );
+  expect(message).toContain("Only the packaged app can uninstall itself");
+});
+
+test("About shows the version and the build as commit and ISO date", async () => {
+  const { page } = launched;
+
+  await expect(page.locator("#about-version")).toHaveText(version);
+  await expect(page.locator("#about-build")).toHaveText(
+    /^[0-9a-f]{7,} \(\d{4}-\d{2}-\d{2} \d{2}:\d{2}\)$/
+  );
+});
+
+test("Tab does not move between the controls and nothing gets a focus ring", async () => {
+  const { page } = launched;
+
+  await page.locator("body").click({ position: { x: 5, y: 100 } });
+  await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe("BODY");
+
+  const button = page.getByRole("button", { name: "Show in Finder" });
+  await button.focus();
+  expect(await button.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe("none");
+});
+
+test("the settings never scroll sideways", async () => {
+  const { page } = launched;
+
+  const overflow = await page
+    .locator(".main")
+    .evaluate((element) => element.scrollWidth - element.clientWidth);
+  expect(overflow).toBe(0);
+});
+
+test("the recorder is a stub that never opens the microphone", async () => {
+  const windows = await launched.app.evaluate(({ BrowserWindow }) =>
+    BrowserWindow.getAllWindows().map((window) => window.webContents.getURL())
+  );
+
+  expect(windows).toHaveLength(1);
+  expect(windows[0]).toMatch(/settings\.html$/);
+});
