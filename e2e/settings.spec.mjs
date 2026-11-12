@@ -33,7 +33,8 @@ test("starts headless: no visible window, no tray icon, isolated data folder", a
 test("shows the version in the 40 px top bar", async () => {
   const { page } = launched;
 
-  await expect(page.locator(".topbar .topbar-version")).toHaveText(version);
+  await expect(page.locator(".topbar .topbar-version")).toHaveText(/^v\d+\.\d+\.\d+/);
+  await expect(page.locator(".topbar .topbar-version")).toHaveText(`v${version}`);
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.locator(".topbar h1")).toContainText("OneClick Audio Recorder");
 
@@ -116,7 +117,8 @@ test("Uninstall is off in a development run and the main process refuses it", as
 test("About shows the version and the build as commit and ISO date", async () => {
   const { page } = launched;
 
-  await expect(page.locator("#about-version")).toHaveText(version);
+  await expect(page.locator("#about-version")).toHaveText(/^v\d+\.\d+\.\d+/);
+  await expect(page.locator("#about-version")).toHaveText(`v${version}`);
   await expect(page.locator("#about-build")).toHaveText(
     /^[0-9a-f]{7,} \(\d{4}-\d{2}-\d{2} \d{2}:\d{2}\)$/
   );

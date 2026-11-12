@@ -35,8 +35,10 @@ async function renderLocations() {
 async function renderAppInfo() {
   const info = await bridge.appInfo();
 
-  byId("app-version").textContent = info.version;
-  byId("about-version").textContent = info.version;
+  // The version always carries the "v" prefix.
+  const version = `v${info.version}`;
+  byId("app-version").textContent = version;
+  byId("about-version").textContent = version;
   byId("about-build").textContent = info.build || "unknown";
   byId("uninstall").disabled = !info.canUninstall;
   byId("uninstall-note").hidden = info.canUninstall;
