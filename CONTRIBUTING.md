@@ -19,8 +19,11 @@ Notes for working on OneClick Audio Recorder from source. The domain language (r
 | `src/features/tray-menu.js`            | Builds the context menu template from state (no Electron calls, unit tested). |
 | `src/features/settings-store.js`       | Persists microphone, output format and output folder in `settings.json`.      |
 | `src/features/microphone-selection.js` | Maps the saved microphone selection to a device from the current list.        |
-| `src/features/recorder/`               | The recorder and its two backends (see below).                                |
-| `scripts/`                             | Icon generation and marketing image rendering.                                |
+| `src/features/recorder/`               | The recorder and its backends (see below).                                    |
+| `src/features/settings/`               | The settings window: Data, Uninstall and About.                               |
+| `src/features/app-info.js`             | Build info, the places the app leaves on disk and the Trash layout.           |
+| `e2e/`                                 | End-to-end tests (Playwright driving Electron, headless).                     |
+| `scripts/`                             | Icon generation, build info, local install and marketing image rendering.     |
 | `CONTEXT.md`                           | Glossary of the domain terms used in code and docs.                           |
 
 ## How Recording Works
@@ -33,6 +36,16 @@ The default `media-recorder` backend opens a hidden window that records the micr
 - after stop, the bundled `ffmpeg` converts the temporary file to WAV or MP3.
 
 The `avfoundation` backend (macOS only, `RECORDER_BACKEND=avfoundation`) lets `ffmpeg` record straight from AVFoundation. It is not the default because ffmpeg drops whole audio buffers from microphones running at 96 kHz (e.g. the built-in MacBook Pro microphone) and loses more than half of the sound.
+
+The `stub` backend (`RECORDER_BACKEND=stub`) never opens the microphone and writes no audio. The end-to-end tests run with it.
+
+## Settings Window
+
+The tray menu opens a small settings window (`src/features/settings/`) with three sections:
+
+- **Data** lists every place the app leaves on disk (the app bundle, the data folder, preferences, caches) with a **Show in Finder** button. The main process reveals only paths from its own list.
+- **Uninstall** (packaged macOS app only) asks for confirmation, moves all those places to the Trash in one dated folder and quits. Recordings are the user's files and stay.
+- **About** shows the version and the build (commit and commit date). The packaged app reads them from `src/build-info.json`, written by `npm run build-info` before packaging; a run from source asks git.
 
 ## Security
 
@@ -56,6 +69,8 @@ npm start
 Environment variables for development:
 
 - `RECORDER_DEBUG=1` logs the detected microphones and the selected one.
+- `ONE_CLICK_RECORDER_HEADLESS=1` starts the app without a tray icon and loads the settings window without showing it (used by the end-to-end tests).
+- `ONE_CLICK_RECORDER_USER_DATA=<folder>` keeps the settings, temporary files and recordings in that folder instead of the real locations.
 - `RECORDER_BACKEND=avfoundation` records on macOS with ffmpeg's AVFoundation input instead of the default `media-recorder` backend. It drops audio from microphones running at 96 kHz.
 
 ## Tests
@@ -66,13 +81,29 @@ npm test
 
 Unit tests use the built-in `node:test` runner and do not start Electron.
 
+```bash
+npm run e2e
+```
+
+End-to-end tests (`e2e/`) start the app from source with Playwright. They are always headless: no window, tray icon or Dock icon shows up, the data folder is a fresh one in `tmp/e2e/` and the recorder is the `stub` backend, so nothing is recorded or played.
+
+`npm run ci` runs everything CI runs (formatting, lint, unit and end-to-end tests). The husky pre-push hook runs it too.
+
 ## Build
 
 ```bash
 npm run build
 ```
 
-Default build command runs icon generation and `electron-builder`.
+Default build command writes the build info, generates the icons and runs `electron-builder`.
+
+### Install Locally (macOS)
+
+```bash
+npm run install:app
+```
+
+Builds the app, quits a running copy, replaces it in `/Applications` and opens it. Run it after every finished change to check the change in the installed app. With an "Apple Development" certificate in the keychain the build is signed with it, so macOS keeps the microphone permission between installs; otherwise the signature is ad hoc and macOS asks again.
 
 ### Build Per Platform
 
@@ -112,7 +143,7 @@ The tray icons (`tray-icon.png`, `tray-icon-recording.png`, 16x16) are separate 
 
 ## CI
 
-GitHub Actions workflow `.github/workflows/ci.yml` checks formatting, lints and runs the tests on every push and pull request.
+GitHub Actions workflow `.github/workflows/ci.yml` runs `npm run ci` (formatting, lint, unit and end-to-end tests, the latter under `xvfb-run`) on every push and pull request.
 
 `.github/workflows/release.yml` builds the installers on native runners (also on demand from the Actions tab):
 

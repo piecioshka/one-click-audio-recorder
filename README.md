@@ -85,7 +85,7 @@ macOS remembers the choice, so later launches start normally.
    - switch between WAV and MP3,
    - choose the output folder,
    - open the recordings folder,
-   - show the About panel or quit the app.
+   - open the settings (where the app keeps its files, uninstalling, version and build) or quit the app.
 
 ## Default settings ⚙️
 
