@@ -1,0 +1,215 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f5f5f7, #1c1c1e);
+  --surface: light-dark(#ffffff, #2c2c2e);
+  --border: light-dark(#d9d9de, #3a3a3c);
+  --text: light-dark(#1d1d1f, #f2f2f7);
+  --muted: light-dark(#6e6e73, #a1a1a6);
+  --accent: light-dark(#0a64d6, #4c9bff);
+  --danger: light-dark(#c4281c, #ff6b5e);
+  --control-height: 28px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    13px/1.45 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  cursor: default;
+  user-select: none;
+}
+
+/* A desktop app has no Tab navigation, so no focus rings either. */
+:focus,
+:focus-visible {
+  outline: none;
+}
+
+/* Top bar: the same 40 px on every page, with the version always visible. */
+.topbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 16px;
+  height: 40px;
+  padding: 0 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  -webkit-app-region: drag;
+}
+
+/* Room for the traffic lights on the left. */
+.platform-darwin .topbar {
+  padding-left: 80px;
+}
+
+/* Room for the window controls overlay on the right. */
+.platform-win32 .topbar,
+.platform-linux .topbar {
+  padding-right: 150px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.logo-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+.topbar-version {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.main {
+  flex: 1;
+  min-height: 0;
+  padding: 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.page-title {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.hint {
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+
+.card {
+  margin-bottom: 12px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.card:last-child {
+  margin-bottom: 0;
+}
+
+.card-title {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.card-text {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+
+.card-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.locations {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.location {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+}
+
+.location-path {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.button {
+  flex: none;
+  height: var(--control-height);
+  padding: 0 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font: inherit;
+  white-space: nowrap;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.button:disabled {
+  opacity: 0.45;
+}
+
+.button-danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.button-danger:hover:not(:disabled) {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+}
+
+.about {
+  margin: 0;
+}
+
+.about-row {
+  display: flex;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.about-row dt {
+  width: 80px;
+  color: var(--muted);
+}
+
+.about-row dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+}

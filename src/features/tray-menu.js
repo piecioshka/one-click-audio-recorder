@@ -7,7 +7,7 @@ const OUTPUT_FORMAT_ITEMS = [
   { format: "mp3", label: "MP3 (compressed, smaller size)" },
 ];
 
-function microphoneSubmenu({ devices, settings }, actions) {
+function microphoneSubmenu({ devices, settings, isRefreshingDevices }, actions) {
   const { inputDeviceId } = settings;
   const submenu = [
     { label: `Current: ${describeSelection(inputDeviceId, devices)}`, enabled: false },
@@ -39,7 +39,12 @@ function microphoneSubmenu({ devices, settings }, actions) {
   }
 
   submenu.push({ type: "separator" });
-  submenu.push({ label: "Refresh list", click: () => actions.refreshDevices() });
+  // The action keeps its verb while it works.
+  submenu.push({
+    label: isRefreshingDevices ? "Refreshing list…" : "Refresh list",
+    enabled: !isRefreshingDevices,
+    click: () => actions.refreshDevices(),
+  });
   return submenu;
 }
 
@@ -67,12 +72,12 @@ function buildTrayMenu(state, actions) {
     { type: "separator" },
     { label: "Output format", submenu: outputFormatSubmenu(state, actions) },
     { type: "separator" },
-    { label: "Set output folder...", click: () => actions.chooseOutputDir() },
+    { label: "Set output folder…", click: () => actions.chooseOutputDir() },
     { label: "Open recordings folder", click: () => actions.openOutputDir() },
     { label: `Current folder: ${state.settings.outputDir}`, enabled: false },
     { type: "separator" },
-    // Not role "about": the app has to be activated first (see tray.feature.js).
-    { label: `About ${state.appName}`, click: () => actions.showAbout() },
+    // Data, Uninstall and About live in the settings window.
+    { label: "Settings…", click: () => actions.showSettings() },
     { label: "Quit", click: () => actions.quit() },
   ];
 }

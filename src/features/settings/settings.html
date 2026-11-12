@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OneClick Audio Recorder</title>
+    <link rel="stylesheet" href="./settings.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1 class="logo">
+        <span class="logo-dot" aria-hidden="true"></span>
+        OneClick Audio Recorder
+      </h1>
+      <span class="topbar-version" id="app-version" title="Version"></span>
+    </header>
+
+    <main class="main">
+      <h2 class="page-title">Settings</h2>
+      <p class="hint">
+        The microphone, the output format and the output folder are in the menu of the tray icon
+        (right click).
+      </p>
+
+      <section class="card" id="section-data">
+        <h3 class="card-title">Data</h3>
+        <p class="card-text">
+          Settings stay on this computer, in a plain JSON file. Recordings are saved to the output
+          folder you chose.
+        </p>
+        <ul class="locations" id="locations"></ul>
+      </section>
+
+      <section class="card" id="section-uninstall">
+        <h3 class="card-title">Uninstall</h3>
+        <p class="card-text">
+          Moves the app with its settings and caches to the Trash, in one dated folder, and quits.
+          Your recordings stay where they are.
+        </p>
+        <button type="button" class="button button-danger" id="uninstall" disabled>
+          Uninstall…
+        </button>
+        <p class="card-note" id="uninstall-note" hidden>
+          Available only in the app installed on macOS.
+        </p>
+      </section>
+
+      <section class="card" id="section-about">
+        <h3 class="card-title">About</h3>
+        <dl class="about">
+          <div class="about-row">
+            <dt>Version</dt>
+            <dd id="about-version"></dd>
+          </div>
+          <div class="about-row">
+            <dt>Build</dt>
+            <dd id="about-build"></dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+
+    <script src="./settings.renderer.js"></script>
+  </body>
+</html>

@@ -1,4 +1,4 @@
-// The recorder records one microphone into one file. Both backends share
+// The recorder records one microphone into one file. All backends share
 // this interface:
 //
 //   refreshDevices(): Promise<Device[]>   also emits "devices"
@@ -21,7 +21,7 @@ const ffmpegPath = ffmpegStaticPath
   ? ffmpegStaticPath.replace(/app\.asar([\\/])/, "app.asar.unpacked$1")
   : null;
 
-const BACKENDS = ["avfoundation", "media-recorder"];
+const BACKENDS = ["avfoundation", "media-recorder", "stub"];
 
 // ffmpeg's AVFoundation input drops whole audio buffers when the microphone
 // runs at 96 kHz (e.g. MacBook Pro), losing more than half of the sound, so
@@ -35,6 +35,12 @@ async function createRecorder({
 }) {
   if (!BACKENDS.includes(backend)) {
     throw new Error(`Unknown recorder backend: ${backend}`);
+  }
+
+  // Never touches the microphone; for the end-to-end tests.
+  if (backend === "stub") {
+    const { StubRecorder } = require("./stub.adapter");
+    return new StubRecorder();
   }
 
   if (backend === "avfoundation") {

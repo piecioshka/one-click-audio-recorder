@@ -1,5 +1,7 @@
 node_modules/
 dist/
 tmp/
+test-results/
+src/build-info.json
 package-lock.json
 icons/

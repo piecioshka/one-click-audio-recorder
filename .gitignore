@@ -3,5 +3,9 @@ npm-debug.log
 
 dist/
 tmp/
+test-results/
+
+# Written by scripts/build-info.mjs before packaging.
+src/build-info.json
 
 .env*

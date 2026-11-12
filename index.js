@@ -1,6 +1,11 @@
 const { app, dialog } = require("electron");
-const { appName } = require("./src/config");
+const { appName, isolatedUserData } = require("./src/config");
 const { initTrayFeature } = require("./src/features/tray.feature");
+
+// Has to happen before anything asks for the userData path.
+if (isolatedUserData) {
+  app.setPath("userData", isolatedUserData);
+}
 
 function runInBackground() {
   // app.hide() and app.dock exist only on macOS.

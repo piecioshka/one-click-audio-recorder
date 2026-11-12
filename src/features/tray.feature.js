@@ -1,12 +1,21 @@
+const fs = require("fs");
 const path = require("path");
 const { app, dialog, Menu, shell, Tray, systemPreferences } = require("electron");
-const { trayIconPath, trayRecordingIconPath, appName, debugLogs } = require("../config");
+const {
+  trayIconPath,
+  trayRecordingIconPath,
+  appName,
+  debugLogs,
+  headless,
+  isolatedUserData,
+} = require("../config");
 const { createSettingsStore } = require("./settings-store");
 const { createRecorder, recoverInterruptedRecordings } = require("./recorder");
 const { stopAndWait } = require("./recorder/stop-and-wait");
 const { recordingFileName } = require("./recorder/audio-encoding");
 const { buildTrayMenu } = require("./tray-menu");
 const { reconcileSelector, resolveMicrophone, selectorFor } = require("./microphone-selection");
+const { initSettingsFeature, openSettingsWindow } = require("./settings/settings.window");
 
 let tray = null;
 let settingsStore = null;
@@ -15,6 +24,7 @@ let audioInputDevices = [];
 let contextMenu = null;
 let devicePollInterval = null;
 let quitting = false;
+let refreshingDevices = false;
 
 // Converting a long recording to MP3 takes a while; past this the app quits
 // anyway and the next start recovers the recording from the temp folder.
@@ -23,7 +33,7 @@ const QUIT_SAVE_TIMEOUT_MS = 60000;
 let openDialogs = 0;
 
 // The app has no Dock icon and is never the active app on macOS, so its
-// windows (dialogs, the about panel) would open behind the windows of the app
+// windows (dialogs) would open behind the windows of the app
 // in use. Activate it first; after the last dialog closes, hand the focus
 // back to the previous app.
 function bringToFront() {
@@ -160,10 +170,27 @@ async function toggleRecording() {
   }
 }
 
+// The menu item reads "Refreshing list…" and is blocked until the list is in.
+async function refreshDevicesFromMenu() {
+  if (refreshingDevices) {
+    return;
+  }
+
+  refreshingDevices = true;
+  updateContextMenu();
+
+  try {
+    await recorder.refreshDevices();
+  } finally {
+    refreshingDevices = false;
+    updateContextMenu();
+  }
+}
+
 const menuActions = {
   toggleRecording: () => void toggleRecording(),
   selectMicrophone: (selector) => settingsStore.update({ inputDeviceId: selector }),
-  refreshDevices: () => void recorder.refreshDevices(),
+  refreshDevices: () => void refreshDevicesFromMenu(),
   setOutputFormat: (format) => settingsStore.update({ outputFormat: format }),
   chooseOutputDir: async () => {
     const nextPath = await pickOutputDirectory(settingsStore.get().outputDir);
@@ -179,9 +206,8 @@ const menuActions = {
       showError("Cannot open the recordings folder", error);
     }
   },
-  showAbout: () => {
-    bringToFront();
-    app.showAboutPanel();
+  showSettings: () => {
+    openSettingsWindow().catch((error) => showError("Cannot open the settings", error.message));
   },
   quit: () => app.quit(),
 };
@@ -195,6 +221,7 @@ function updateContextMenu() {
     {
       isRecording: recorder.isRecording,
       devices: audioInputDevices,
+      isRefreshingDevices: refreshingDevices,
       appName,
       settings: settingsStore.get(),
     },
@@ -210,9 +237,34 @@ function updateContextMenu() {
   }
 }
 
+// An isolated run (tests) must not pick up or write real recordings.
+function tempDir() {
+  if (!isolatedUserData) {
+    return app.getPath("temp");
+  }
+
+  const dir = path.join(isolatedUserData, "temp");
+  fs.mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
+function fallbackOutputDir() {
+  return isolatedUserData ? path.join(isolatedUserData, "recordings") : app.getPath("downloads");
+}
+
+// Stops the background work, so nothing writes to the folders being removed.
+async function stopBeforeUninstall() {
+  clearInterval(devicePollInterval);
+
+  if (recorder.isRecording) {
+    quitting = true;
+    await stopAndWait(recorder, QUIT_SAVE_TIMEOUT_MS);
+  }
+}
+
 async function recoverRecordings() {
   const { recovered, keptRaw } = await recoverInterruptedRecordings({
-    tempDir: app.getPath("temp"),
+    tempDir: tempDir(),
     outputDir: settingsStore.ensureOutputDir(),
   });
   const files = [...recovered, ...keptRaw].map((filePath) => path.basename(filePath));
@@ -243,14 +295,31 @@ function quitAfterSaving(event) {
   void stopAndWait(recorder, QUIT_SAVE_TIMEOUT_MS).then(() => app.quit());
 }
 
+function createTray() {
+  tray = new Tray(trayIconPath);
+  tray.on("click", () => {
+    void toggleRecording();
+  });
+  tray.on("right-click", () => {
+    void recorder.refreshDevices();
+    updateContextMenu();
+    tray.popUpContextMenu(contextMenu);
+  });
+}
+
 async function initTrayFeature() {
   settingsStore = createSettingsStore({
     filePath: path.join(app.getPath("userData"), "settings.json"),
-    fallbackOutputDir: app.getPath("downloads"),
+    fallbackOutputDir: fallbackOutputDir(),
   });
   console.log(`[recorder] settings file: ${settingsStore.filePath}`);
 
-  recorder = await createRecorder({ tempDir: app.getPath("temp") });
+  // A headless run (tests) never opens the microphone.
+  recorder = await createRecorder({
+    ...(headless ? { backend: "stub" } : {}),
+    tempDir: tempDir(),
+  });
+  initSettingsFeature({ onBeforeUninstall: stopBeforeUninstall });
 
   settingsStore.on("change", updateContextMenu);
   recorder.on("devices", applyInputDevices);
@@ -266,15 +335,13 @@ async function initTrayFeature() {
     showRecordingError(message);
   });
 
-  tray = new Tray(trayIconPath);
-  tray.on("click", () => {
-    void toggleRecording();
-  });
-  tray.on("right-click", () => {
-    void recorder.refreshDevices();
-    updateContextMenu();
-    tray.popUpContextMenu(contextMenu);
-  });
+  // A headless run has no tray icon; the settings window is loaded (never
+  // shown), so the tests have a page to drive.
+  if (headless) {
+    await openSettingsWindow();
+  } else {
+    createTray();
+  }
 
   updateTrayState();
   updateContextMenu();

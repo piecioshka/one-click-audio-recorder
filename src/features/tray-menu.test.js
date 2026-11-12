@@ -20,7 +20,7 @@ function recordingActions() {
       setOutputFormat: record("setOutputFormat"),
       chooseOutputDir: record("chooseOutputDir"),
       openOutputDir: record("openOutputDir"),
-      showAbout: record("showAbout"),
+      showSettings: record("showSettings"),
       quit: record("quit"),
     },
   };
@@ -37,13 +37,23 @@ function build(state = {}) {
 }
 
 describe("buildTrayMenu", () => {
-  it("opens the about panel through an action, not the built-in role", () => {
+  it("opens the settings window", () => {
     const { menu, calls, find } = build();
-    const about = find(menu, "About Recorder");
 
-    assert.equal(about.role, undefined);
-    about.click();
-    assert.deepEqual(calls, [["showAbout"]]);
+    find(menu, "Settings…").click();
+    assert.deepEqual(calls, [["showSettings"]]);
+  });
+
+  it("keeps the verb and blocks the item while the microphone list refreshes", () => {
+    const idle = build();
+    const idleItem = idle.find(idle.find(idle.menu, "Microphone").submenu, "Refresh list");
+    assert.equal(idleItem.enabled, true);
+    idleItem.click();
+    assert.deepEqual(idle.calls, [["refreshDevices"]]);
+
+    const busy = build({ isRefreshingDevices: true });
+    const busyItem = busy.find(busy.find(busy.menu, "Microphone").submenu, "Refreshing list…");
+    assert.equal(busyItem.enabled, false);
   });
 
   it("offers start or stop depending on the recording state", () => {
