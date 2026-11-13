@@ -13,7 +13,7 @@
     "!tmp/**",
     "!CONTEXT.md",
     "!CONTRIBUTING.md",
-    "!assets/**",
+    "!docs/**",
     "!scripts/**",
     "!eslint.config.mjs",
     "!.husky/**",

@@ -7,7 +7,7 @@ const { app, BrowserWindow } = require("electron");
 const ffmpegPath = require("ffmpeg-static");
 
 const rootDir = path.resolve(__dirname, "..", "..");
-const assetsDir = path.join(rootDir, "assets");
+const docsDir = path.join(rootDir, "docs");
 const framesDir = path.join(rootDir, "tmp", "marketing-frames");
 
 const FPS = 12;
@@ -89,7 +89,7 @@ async function renderDemo() {
     palette,
     "-lavfi",
     `${scale}[x];[x][1:v]paletteuse=dither=sierra2_4a`,
-    path.join(assetsDir, "demo.gif"),
+    path.join(docsDir, "demo.gif"),
   ]);
   execFileSync(ffmpegPath, [
     "-y",
@@ -99,21 +99,21 @@ async function renderDemo() {
     posterSource,
     "-vf",
     scale,
-    path.join(assetsDir, "demo-poster.png"),
+    path.join(docsDir, "demo-poster.png"),
   ]);
 }
 
 async function renderSocialPreview() {
   const window = await openScene("social-preview.html", 1280, 640);
-  await capture(window, path.join(assetsDir, "social-preview.png"));
+  await capture(window, path.join(docsDir, "banner.png"));
 }
 
 app.whenReady().then(async () => {
   try {
-    fs.mkdirSync(assetsDir, { recursive: true });
+    fs.mkdirSync(docsDir, { recursive: true });
     await renderSocialPreview();
     await renderDemo();
-    console.log(`Rendered demo.gif, demo-poster.png and social-preview.png in ${assetsDir}`);
+    console.log(`Rendered demo.gif, demo-poster.png and banner.png in ${docsDir}`);
   } catch (error) {
     console.error(error);
     process.exitCode = 1;

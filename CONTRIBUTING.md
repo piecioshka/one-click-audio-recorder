@@ -176,10 +176,10 @@ CI checks formatting with Prettier and lints with ESLint (`eslint.config.mjs`). 
 npm run marketing:render
 ```
 
-Renders the images used by the README and the repository page into `assets/`:
+Renders the images used by the README and the repository page into `docs/`:
 
 - `demo.gif` - animated demo (left click to record, right click menu),
 - `demo-poster.png` - a still frame of the demo, shown in the README and linking to the GIF,
-- `social-preview.png` - 1280x640 card for the repository social preview.
+- `banner.png` - 1280x640 card for the repository social preview.
 
 The scenes are plain HTML in `scripts/marketing/` rendered offscreen by Electron and encoded with the bundled `ffmpeg`. The menu labels in `demo.html` mirror `src/features/tray-menu.js`, so update both when the menu changes. The social preview is uploaded by hand in the repository Settings > General > Social preview (GitHub has no API for it).
