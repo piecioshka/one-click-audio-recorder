@@ -42,6 +42,14 @@ async function renderAppInfo() {
   byId("about-build").textContent = info.build || "unknown";
   byId("uninstall").disabled = !info.canUninstall;
   byId("uninstall-note").hidden = info.canUninstall;
+  await renderOpenAtLogin(info.canOpenAtLogin);
+}
+
+async function renderOpenAtLogin(available) {
+  const checkbox = byId("open-at-login");
+  checkbox.disabled = !available;
+  byId("open-at-login-note").hidden = available;
+  checkbox.checked = available ? await bridge.openAtLogin() : false;
 }
 
 // A desktop app does not walk its controls with Tab like a web page.
@@ -61,8 +69,17 @@ function init() {
     bridge.uninstall().catch((error) => console.error(error));
   });
 
+  byId("open-at-login").addEventListener("change", async (event) => {
+    // Shows what the system accepted, not what was clicked.
+    event.target.checked = await bridge.setOpenAtLogin(event.target.checked);
+  });
+
   // The list can change while the window is hidden (e.g. a cache appears).
-  window.addEventListener("focus", () => void renderLocations());
+  // "Open at login" can also be turned off in System Settings.
+  window.addEventListener("focus", () => {
+    void renderLocations();
+    void renderAppInfo();
+  });
 
   void renderAppInfo();
   void renderLocations();

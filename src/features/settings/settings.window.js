@@ -1,5 +1,6 @@
-// The settings window, opened from the tray menu: where the app keeps its
-// files (Data), how to remove it (Uninstall) and which build runs (About).
+// The settings window, opened from the tray menu: whether the app starts with
+// the system (General), where it keeps its files (Data), how to remove it
+// (Uninstall) and which build runs (About).
 const { spawn } = require("child_process");
 const fs = require("fs");
 const os = require("os");
@@ -15,6 +16,7 @@ const {
   trashLayout,
   uninstallTargets,
 } = require("../app-info");
+const { initLoginItem, isAvailable, isOpenAtLogin, setOpenAtLogin } = require("./login-item");
 
 // The build does not change while the app runs.
 const build = formatBuild(readBuildInfo(path.join(__dirname, "..", "..")));
@@ -34,6 +36,7 @@ function appInfo() {
     version: app.getVersion(),
     build,
     canUninstall: installedBundle() !== null,
+    canOpenAtLogin: isAvailable(),
   };
 }
 
@@ -111,6 +114,8 @@ async function uninstall() {
   }
 
   await beforeUninstall();
+  // The login item would otherwise point at an app that is gone.
+  setOpenAtLogin(false);
 
   const dataDir = app.getPath("userData");
   const targets = uninstallTargets({
@@ -143,6 +148,8 @@ function registerIpc() {
     "settings:locations": locations,
     "settings:reveal-location": revealLocation,
     "settings:uninstall": uninstall,
+    "settings:open-at-login": isOpenAtLogin,
+    "settings:set-open-at-login": setOpenAtLogin,
   };
 
   for (const [channel, operation] of Object.entries(operations)) {
@@ -214,6 +221,7 @@ async function openSettingsWindow() {
 // `onBeforeUninstall` lets the tray stop its work before the files go away.
 function initSettingsFeature({ onBeforeUninstall } = {}) {
   beforeUninstall = onBeforeUninstall || beforeUninstall;
+  initLoginItem();
   registerIpc();
 }
 

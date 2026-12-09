@@ -47,7 +47,7 @@ Ideas show up at bad moments: in the middle of a call, while reading, right befo
 
 ## Screenshots 📸
 
-![Settings window in the light theme: data locations, Uninstall and About](./docs/screenshots/settings-light.png)
+![Settings window in the light theme: Open at login, data locations, Uninstall and About](./docs/screenshots/settings-light.png)
 
 ![Settings window in the dark theme](./docs/screenshots/settings-dark.png)
 
@@ -93,7 +93,7 @@ macOS remembers the choice, so later launches start normally.
    - switch between WAV and MP3,
    - choose the output folder,
    - open the recordings folder,
-   - open the settings (where the app keeps its files, uninstalling, version and build) or quit the app.
+   - open the settings (opening at login, where the app keeps its files, uninstalling, version and build) or quit the app.
 
 ## Default settings ⚙️
 
@@ -102,6 +102,7 @@ macOS remembers the choice, so later launches start normally.
 | Output folder | Downloads                     |
 | Output format | WAV                           |
 | Microphone    | the system default microphone |
+| Open at login | on (turn it off in Settings)  |
 
 If the chosen output folder is not writable, recordings go to Downloads.
 

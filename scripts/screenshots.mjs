@@ -27,7 +27,10 @@ function stubHandlers(app) {
       version: electronApp.getVersion(),
       build: "3f9c2a1 (2026-12-01 10:24)",
       canUninstall: true,
+      canOpenAtLogin: true,
     }));
+    ipcMain.removeHandler("settings:open-at-login");
+    ipcMain.handle("settings:open-at-login", () => true);
   }, LOCATIONS);
 }
 

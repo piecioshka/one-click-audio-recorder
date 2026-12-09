@@ -139,6 +139,21 @@ body {
   font-size: 12px;
 }
 
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.check-input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.check-input:disabled + span {
+  opacity: 0.45;
+}
+
 .locations {
   margin: 0;
   padding: 0;

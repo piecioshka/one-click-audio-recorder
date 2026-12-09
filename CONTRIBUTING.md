@@ -20,7 +20,7 @@ Notes for working on OneClick Audio Recorder from source. The domain language (r
 | `src/features/settings-store.js`       | Persists microphone, output format and output folder in `settings.json`.      |
 | `src/features/microphone-selection.js` | Maps the saved microphone selection to a device from the current list.        |
 | `src/features/recorder/`               | The recorder and its backends (see below).                                    |
-| `src/features/settings/`               | The settings window: Data, Uninstall and About.                               |
+| `src/features/settings/`               | The settings window: General, Data, Uninstall and About.                      |
 | `src/features/app-info.js`             | Build info, the places the app leaves on disk and the Trash layout.           |
 | `e2e/`                                 | End-to-end tests (Playwright driving Electron, headless).                     |
 | `scripts/`                             | Icon generation, build info, local install and marketing image rendering.     |
@@ -41,8 +41,9 @@ The `stub` backend (`RECORDER_BACKEND=stub`) never opens the microphone and writ
 
 ## Settings Window
 
-The tray menu opens a small settings window (`src/features/settings/`) with three sections:
+The tray menu opens a small settings window (`src/features/settings/`) with four sections:
 
+- **General** has the **Open at login** checkbox (packaged app only, `src/features/settings/login-item.js`). The first launch of the installed app turns it on and leaves a `login-item-initialized` marker in the data folder, so turning it off sticks. Uninstall turns it off before moving the app to the Trash.
 - **Data** lists every place the app leaves on disk (the app bundle, the data folder, preferences, caches) with a **Show in Finder** button. The main process reveals only paths from its own list.
 - **Uninstall** (packaged macOS app only) asks for confirmation, moves all those places to the Trash in one dated folder and quits. Recordings are the user's files and stay.
 - **About** shows the version and the build (commit and commit date). The packaged app reads them from `src/build-info.json`, written by `npm run build-info` before packaging; a run from source asks git.

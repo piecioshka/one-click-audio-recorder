@@ -80,11 +80,32 @@ test("centers everything in the top bar vertically", async () => {
   }
 });
 
-test("lists Data, Uninstall and About, in this order, at the bottom of the settings", async () => {
+test("lists General, Data, Uninstall and About, in this order", async () => {
   const { page } = launched;
 
   await expect(page.locator("h2")).toHaveText("Settings");
-  await expect(page.locator(".card-title")).toHaveText(["Data", "Uninstall", "About"]);
+  await expect(page.locator(".card-title")).toHaveText(["General", "Data", "Uninstall", "About"]);
+});
+
+test("Open at login is off in a development run and never touches the login items", async () => {
+  const { app, page } = launched;
+  const checkbox = page.getByRole("checkbox", { name: "Open at login" });
+
+  await expect(checkbox).toBeDisabled();
+  await expect(checkbox).not.toBeChecked();
+  await expect(page.locator("#open-at-login-note")).toBeVisible();
+
+  const calls = await app.evaluate(({ app: electronApp }) => {
+    const seen = [];
+    electronApp.setLoginItemSettings = (settings) => seen.push(settings);
+    globalThis.loginItemCalls = seen;
+    return seen.length;
+  });
+  expect(calls).toBe(0);
+
+  const state = await page.evaluate(() => window.settingsBridge.setOpenAtLogin(true));
+  expect(state).toBe(false);
+  expect(await app.evaluate(() => globalThis.loginItemCalls.length)).toBe(0);
 });
 
 test("Data lists only the isolated data folder, with a path short enough to read", async () => {
