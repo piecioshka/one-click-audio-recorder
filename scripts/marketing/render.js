@@ -1,4 +1,4 @@
-// Renders the README demo (GIF + static poster) and the GitHub social preview
+// Renders the README demo (GIF + static poster) and the 2560x1280 banner
 // from the HTML scenes next to this file. Run with `npm run marketing:render`.
 const fs = require("fs");
 const path = require("path");
@@ -15,16 +15,18 @@ const DEMO_SECONDS = 13.5;
 const POSTER_SECONDS = 9.0;
 const GIF_WIDTH = 800;
 
-async function openScene(file, width, height) {
+// `zoom` renders the scene at a higher pixel density: a 1280x640 scene with
+// zoom 2 gives a 2560x1280 image.
+async function openScene(file, width, height, zoom = 1) {
   const window = new BrowserWindow({
-    width,
-    height,
+    width: width * zoom,
+    height: height * zoom,
     show: false,
     useContentSize: true,
     webPreferences: { offscreen: true, partition: "marketing-render" },
   });
-  window.webContents.setZoomFactor(1);
   await window.loadFile(path.join(__dirname, file));
+  window.webContents.setZoomFactor(zoom);
   await window.webContents.executeJavaScript("document.fonts.ready.then(() => true)");
   return window;
 }
@@ -104,7 +106,7 @@ async function renderDemo() {
 }
 
 async function renderSocialPreview() {
-  const window = await openScene("social-preview.html", 1280, 640);
+  const window = await openScene("social-preview.html", 1280, 640, 2);
   await capture(window, path.join(docsDir, "banner.png"));
 }
 

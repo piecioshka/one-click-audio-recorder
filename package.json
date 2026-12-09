@@ -35,7 +35,8 @@
     "marketing:render": "electron scripts/marketing/render.js",
     "lint": "eslint .",
     "prepare": "husky",
-    "ci": "npm run format:check && npm run lint && npm test && npm run e2e"
+    "ci": "npm run format:check && npm run lint && npm test && npm run e2e",
+    "screenshots": "node scripts/screenshots.mjs"
   },
   "dependencies": {
     "ffmpeg-static": "^5.3.0"

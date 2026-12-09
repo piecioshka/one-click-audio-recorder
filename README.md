@@ -43,6 +43,12 @@ Ideas show up at bad moments: in the middle of a call, while reading, right befo
 - 🪶 Out of the way _(no main window and no Dock icon on macOS, just the menu bar dot)_
 - 💻 Cross-platform _(macOS, Windows and Linux)_
 
+## Screenshots 📸
+
+![Settings window in the light theme: data locations, Uninstall and About](./docs/screenshots/settings-light.png)
+
+![Settings window in the dark theme](./docs/screenshots/settings-dark.png)
+
 ## Requirements 💻
 
 - macOS (Apple Silicon), Windows or Linux

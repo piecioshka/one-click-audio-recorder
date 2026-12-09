@@ -170,6 +170,14 @@ npm run lint
 
 CI checks formatting with Prettier and lints with ESLint (`eslint.config.mjs`). A husky pre-commit hook runs both on staged files through lint-staged; it is installed by `npm install`.
 
+## Screenshots
+
+```bash
+npm run screenshots
+```
+
+Starts the app headless and writes the settings window in both themes to `docs/screenshots/settings-light.png` and `docs/screenshots/settings-dark.png`. The locations and the build shown there are stubbed, so no real path ends up in a screenshot.
+
 ## Marketing Assets
 
 ```bash
@@ -180,6 +188,6 @@ Renders the images used by the README and the repository page into `docs/`:
 
 - `demo.gif` - animated demo (left click to record, right click menu),
 - `demo-poster.png` - a still frame of the demo, shown in the README and linking to the GIF,
-- `banner.png` - 1280x640 card for the repository social preview.
+- `banner.png` - 2560x1280 banner (2x of GitHub's 1280x640) for the repository social preview and promotion; keep it under 1 MB (`pngquant --quality 80-95 --force --output docs/banner.png docs/banner.png`).
 
 The scenes are plain HTML in `scripts/marketing/` rendered offscreen by Electron and encoded with the bundled `ffmpeg`. The menu labels in `demo.html` mirror `src/features/tray-menu.js`, so update both when the menu changes. The social preview is uploaded by hand in the repository Settings > General > Social preview (GitHub has no API for it).
