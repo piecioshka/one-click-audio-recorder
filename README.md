@@ -21,6 +21,8 @@ A tiny dot lives in your menu bar. Click it and you are recording. Click it agai
 
 </div>
 
+![OneClick Audio Recorder: capture every thought in one click](docs/banner.png)
+
 <p align="center">
   <a href="docs/demo.gif"><img src="docs/demo-poster.png" alt="Demo: clicking the menu bar dot starts and stops a recording, right click opens the settings menu" width="800"></a>
 </p>
